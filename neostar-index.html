@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b4e">
+<title>NEOSTAR | Gestión de posventa</title>
+<style>
+:root{--navy:#102b4e;--blue:#1769aa;--red:#d71920;--bg:#f3f6fa;--ink:#172334;--muted:#64748b;--line:#dce3ec;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:var(--navy);color:#fff;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:800;letter-spacing:.08em}.brand small{display:block;font-size:11px;letter-spacing:.16em;color:#c9d7e8}
+main{max-width:1100px;margin:22px auto;padding:0 14px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 12px #132b4610}
+h1,h2,h3{margin:0 0 12px}h1{font-size:23px}h2{font-size:18px}p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.stat{padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff}.stat b{font-size:26px;display:block;color:var(--navy)}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:9px;padding:11px 15px;background:var(--blue);color:#fff;font-weight:700;font:inherit;cursor:pointer}button.secondary{background:#e8eef5;color:var(--navy)}button.danger{background:#8f2430}button:disabled{opacity:.5}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.error{color:#b42318}.success{color:#087443}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.pill{display:inline-block;padding:4px 9px;border-radius:30px;background:#e8eef5;font-size:12px}
+.case{padding:12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
+@media(max-width:600px){main{margin:14px auto}.case{align-items:flex-start;flex-direction:column}table{display:block;overflow-x:auto}}
+</style>
+</head>
+<body>
+<header><div class="brand">HONDA <span style="color:#ef4444">|</span> NEOSTAR<small>GESTIÓN DE POSVENTA</small></div><button id="logout" class="secondary hidden">Salir</button></header>
+<main>
+<section id="setup" class="card">
+<h1>Configurar conexión</h1>
+<p>Completá estos dos datos de tu proyecto Supabase. Se guardan solamente en este navegador.</p>
+<label>Project URL</label><input id="url" placeholder="https://xxxxxxxx.supabase.co" autocomplete="off">
+<label>Publishable key</label><textarea id="key" placeholder="sb_publishable_..." autocomplete="off"></textarea>
+<div class="actions"><button id="saveConfig">Guardar conexión</button></div><p class="muted">Usá únicamente la clave Publishable. Nunca pegues aquí una clave secret o service_role.</p>
+</section>
+<section id="login" class="card hidden">
+<h1>Ingresar a NEOSTAR</h1><label>Correo electrónico</label><input id="email" type="email" autocomplete="username">
+<label>Contraseña</label><input id="password" type="password" autocomplete="current-password">
+<div class="actions"><button id="signIn">Ingresar</button></div><p id="loginMsg" class="muted"></p>
+</section>
+<section id="app" class="hidden">
+<div class="card">
+<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h1>Panel de control</h1><p id="welcome" style="margin:0"></p></div><span class="pill">Control externo de posventa</span></div>
+<div class="grid" style="margin-top:16px">
+<div class="stat"><span class="muted">Expedientes activos</span><b id="countOpen">0</b></div>
+<div class="stat"><span class="muted">Prioridad urgente</span><b id="countUrgent">0</b></div>
+<div class="stat"><span class="muted">Total de expedientes</span><b id="countAll">0</b></div>
+</div>
+</div>
+<div class="tabs"><button id="showCases">Expedientes</button><button id="showNew" class="secondary">+ Nuevo expediente</button></div>
+<section id="caseList" class="card"><h2>Expedientes</h2><div id="cases"></div></section>
+<section id="newCase" class="card hidden">
+<h2>Crear expediente</h2>
+<div class="two">
+<div><label>Cliente *</label><input id="cCliente" required></div>
+<div><label>Teléfono</label><input id="cTelefono"></div>
+<div><label>Patente *</label><input id="cPatente" required></div>
+<div><label>Modelo Honda</label><input id="cModelo" placeholder="Ej. Civic, HR-V, Fit"></div>
+<div><label>Origen *</label><select id="cOrigen"><option>Taller</option><option>Siniestro</option><option>WhatsApp</option><option>Repuestos</option></select></div>
+<div><label>Número de Orden de Trabajo (manual)</label><input id="cOt"></div>
+<div><label>Número de presupuesto</label><input id="cPresupuesto"></div>
+<div><label>Número de siniestro</label><input id="cSiniestro"></div>
+<div><label>Prioridad</label><select id="cPrioridad"><option>Normal</option><option>Baja</option><option>Alta</option><option>Urgente</option></select></div>
+</div>
+<label>Detalle inicial / consulta del cliente</label><textarea id="cDetalle"></textarea>
+<div class="actions"><button id="createCase">Guardar expediente</button><button id="cancelNew" class="secondary">Cancelar</button></div><p id="newMsg" class="muted"></p>
+</section>
+<section id="detail" class="card hidden"></section>
+</section>
+</main>
+<footer>NEOSTAR · Herramienta de seguimiento independiente del sistema de gestión y facturación.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+let sb=null, profile=null, allCases=[], currentCase=null;
+const $=id=>document.getElementById(id);
+function msg(id,text,cls='muted'){ $(id).className=cls; $(id).textContent=text; }
+function show(id){['setup','login','app'].forEach(x=>$(x).classList.add('hidden'));$(id).classList.remove('hidden');}
+function hideSections(){['caseList','newCase','detail'].forEach(x=>$(x).classList.add('hidden'))}
+function configure(url,key){if(!window.supabase){alert('No se pudo cargar la conexión. Revisá internet y recargá.');return}sb=window.supabase.createClient(url,key);$('setup').classList.add('hidden');checkSession();}
+$('saveConfig').onclick=()=>{let u=$('url').value.trim(),k=$('key').value.trim();if(!u.startsWith('https://')||!k){alert('Revisá Project URL y Publishable key.');return}localStorage.setItem('neostar_url',u);localStorage.setItem('neostar_key',k);configure(u,k)};
+async function checkSession(){let {data:{session}}=await sb.auth.getSession();if(session)await enterApp();else show('login')}
+$('signIn').onclick=async()=>{msg('loginMsg','Ingresando...');let {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)msg('loginMsg',error.message,'error');else await enterApp()};
+$('logout').onclick=async()=>{await sb.auth.signOut();profile=null;show('login');$('logout').classList.add('hidden')};
+async function enterApp(){show('app');$('logout').classList.remove('hidden');let {data:{user}}=await sb.auth.getUser();let {data,error}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();if(error||!data){$('welcome').textContent='Tu usuario no tiene un perfil activo. Contactá al administrador.';return}profile=data;if(!data.activo){$('welcome').textContent='Usuario deshabilitado.';return}$('welcome').textContent=(data.nombre||user.email)+' · '+data.sector+' · '+data.rol;await loadCases()}
+async function loadCases(){let {data,error}=await sb.from('cases').select('*').order('created_at',{ascending:false});if(error){$('cases').textContent='Error al cargar: '+error.message;return}allCases=data||[];$('countAll').textContent=allCases.length;$('countOpen').textContent=allCases.filter(c=>!['Cerrado','Entregado','Cancelado'].includes(c.estado)).length;$('countUrgent').textContent=allCases.filter(c=>c.prioridad==='Urgente').length;renderCases()}
+function renderCases(){let el=$('cases');el.innerHTML='';if(!allCases.length){el.textContent='Todavía no hay expedientes cargados.';return}allCases.forEach(c=>{let d=document.createElement('div');d.className='case';let left=document.createElement('div');left.innerHTML='<strong>NEO-'+c.numero_caso+'</strong> · '+esc(c.cliente)+'<div class="muted">'+esc(c.patente)+' · '+esc(c.modelo||'Sin modelo')+' · '+esc(c.origen)+'</div>';let right=document.createElement('div');right.innerHTML='<span class="pill">'+esc(c.estado)+'</span> <span class="pill">'+esc(c.prioridad)+'</span>';let b=document.createElement('button');b.textContent='Abrir';b.onclick=()=>openCase(c.id);right.appendChild(b);d.append(left,right);el.appendChild(d)})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('showCases').onclick=()=>{hideSections();$('caseList').classList.remove('hidden')};
+$('showNew').onclick=()=>{hideSections();$('newCase').classList.remove('hidden')};
+$('cancelNew').onclick=()=>{$('newCase').classList.add('hidden');$('caseList').classList.remove('hidden')};
+$('createCase').onclick=async()=>{let cliente=$('cCliente').value.trim(),patente=$('cPatente').value.trim();if(!cliente||!patente){msg('newMsg','Completá Cliente y Patente.','error');return}let payload={cliente,telefono:$('cTelefono').value.trim()||null,patente:patente.toUpperCase(),modelo:$('cModelo').value.trim()||null,origen:$('cOrigen').value,numero_ot:$('cOt').value.trim()||null,numero_presupuesto:$('cPresupuesto').value.trim()||null,numero_siniestro:$('cSiniestro').value.trim()||null,prioridad:$('cPrioridad').value,creado_por:profile.id};let {data,error}=await sb.from('cases').insert(payload).select().single();if(error){msg('newMsg',error.message,'error');return}let sectors=['Taller','Repuestos','Asesor'].map(sector=>({case_id:data.id,sector,estado:'Pendiente'}));let tr=await sb.from('sector_tracking').insert(sectors);if(tr.error)msg('newMsg','Expediente creado, pero falló el seguimiento inicial: '+tr.error.message,'error');else msg('newMsg','Expediente guardado correctamente.','success');if($('cDetalle').value.trim())await sb.from('case_activity').insert({case_id:data.id,sector:profile.sector,usuario:profile.id,novedad:$('cDetalle').value.trim()});['cCliente','cTelefono','cPatente','cModelo','cOt','cPresupuesto','cSiniestro','cDetalle'].forEach(id=>$(id).value='');await loadCases();setTimeout(()=>openCase(data.id),500)};
+async function openCase(id){currentCase=id;hideSections();$('detail').classList.remove('hidden');$('detail').innerHTML='<p>Cargando expediente...</p>';let [{data:c,error:e1},{data:t,error:e2},{data:a,error:e3},{data:b,error:e4}]=await Promise.all([sb.from('cases').select('*').eq('id',id).single(),sb.from('sector_tracking').select('*').eq('case_id',id),sb.from('case_activity').select('*').eq('case_id',id).order('created_at',{ascending:false}),sb.from('budgets').select('*').eq('case_id',id).order('created_at',{ascending:false})]);if(e1){$('detail').textContent=e1.message;return}let h=`<div class="actions"><button class="secondary" id="backList">← Volver</button></div><h2>Expediente NEO-${c.numero_caso}</h2><p><b>${esc(c.cliente)}</b> · ${esc(c.patente)} · ${esc(c.modelo||'')}</p><p>Origen: ${esc(c.origen)} · OT: ${esc(c.numero_ot||'Sin cargar')} · Presupuesto: ${esc(c.numero_presupuesto||'Sin cargar')}</p><div class="two"><div><label>Estado general</label><select id="dEstado">${['Abierto','En proceso','Esperando autorización','Esperando repuesto','Listo para entregar','Entregado','Cerrado','Cancelado'].map(x=>`<option ${c.estado===x?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Prioridad</label><select id="dPrioridad">${['Baja','Normal','Alta','Urgente'].map(x=>`<option ${c.prioridad===x?'selected':''}>${x}</option>`).join('')}</select></div></div><button id="saveGeneral">Guardar estado general</button><hr><h3>Seguimiento por sector</h3><div class="two">${(t||[]).map(x=>`<div class="card"><b>${esc(x.sector)}</b><label>Estado</label><input id="st_${x.sector}" value="${esc(x.estado)}"><label>Novedad / observación</label><textarea id="obs_${x.sector}" placeholder="Escribí una actualización...">${esc(x.observaciones||'')}</textarea><button data-sector="${x.sector}" class="saveSector">Guardar seguimiento</button></div>`).join('')}</div><hr><h3>Registrar presupuesto</h3><div class="two"><div><label>Número</label><input id="bNumero"></div><div><label>Mano de obra ($)</label><input id="bMO" type="number" min="0" step="0.01" value="0"></div><div><label>Repuestos ($)</label><input id="bRep" type="number" min="0" step="0.01" value="0"></div><div><label>Estado</label><select id="bEstado"><option>Pendiente</option><option>Enviado</option><option>Esperando autorización</option><option>Autorizado</option><option>Rechazado</option><option>Convertido en trabajo</option></select></div></div><label>Observaciones</label><textarea id="bObs"></textarea><button id="addBudget">Agregar presupuesto</button><div id="budgets">${(b||[]).map(x=>`<p class="pill">${esc(x.numero_presupuesto||'Sin número')} · $${Number(x.importe_total||0).toLocaleString('es-AR')} · ${esc(x.estado)}</p>`).join('')}</div><hr><h3>Historial de novedades</h3><label>Nueva novedad</label><textarea id="newActivity" placeholder="Registrar comunicación, compromiso o avance..."></textarea><button id="addActivity">Guardar novedad</button><div>${(a||[]).map(x=>`<div class="case"><div>${esc(x.novedad)}<div class="muted">${esc(x.sector)} · ${new Date(x.created_at).toLocaleString('es-AR')}</div></div></div>`).join('')||'<p class="muted">Sin novedades todavía.</p>'}</div>`;
+$('detail').innerHTML=h;
+$('backList').onclick=()=>{$('detail').classList.add('hidden');$('caseList').classList.remove('hidden')};
+$('saveGeneral').onclick=async()=>{let r=await sb.from('cases').update({estado:$('dEstado').value,prioridad:$('dPrioridad').value,updated_at:new Date().toISOString()}).eq('id',id);alert(r.error?r.error.message:'Estado actualizado');await loadCases()};
+document.querySelectorAll('.saveSector').forEach(btn=>btn.onclick=async()=>{let sector=btn.dataset.sector,obs=$('obs_'+sector).value.trim(),estado=$('st_'+sector).value;let r=await sb.from('sector_tracking').update({estado,observaciones:obs,responsable:profile.id,updated_at:new Date().toISOString()}).eq('case_id',id).eq('sector',sector);if(!r.error&&obs)r=await sb.from('case_activity').insert({case_id:id,sector,usuario:profile.id,novedad:obs});alert(r.error?r.error.message:'Seguimiento actualizado');openCase(id)});
+$('addActivity').onclick=async()=>{let novedad=$('newActivity').value.trim();if(!novedad)return;let r=await sb.from('case_activity').insert({case_id:id,sector:profile.sector,usuario:profile.id,novedad});if(r.error)alert(r.error.message);else openCase(id)};
+$('addBudget').onclick=async()=>{let mo=Number($('bMO').value||0),rep=Number($('bRep').value||0);let r=await sb.from('budgets').insert({case_id:id,numero_presupuesto:$('bNumero').value.trim()||null,mano_obra:mo,repuestos:rep,importe_total:mo+rep,estado:$('bEstado').value,observaciones:$('bObs').value.trim()||null,creado_por:profile.id});if(r.error)alert(r.error.message);else openCase(id)};
+}
+(function init(){let u=localStorage.getItem('neostar_url'),k=localStorage.getItem('neostar_key');if(u&&k)configure(u,k)})();
+</script>
+</body></html>
